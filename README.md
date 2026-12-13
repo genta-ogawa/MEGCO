@@ -4,13 +4,13 @@
 
 ![MEGCO cover image](./MEGCO-20261213.png)
 
-![Version](https://img.shields.io/badge/version-0.1.0--draft-blue)
+![Version](https://img.shields.io/badge/version-0.1.0--Research%20Preview-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Status](https://img.shields.io/badge/research-P0--reported--pass-blue)
 
 [日本語](#プロジェクト概要) | [English](#project-overview) | [Theory](./THEORY.md) | [Simulator](./SIMULATOR.html) | [Test Report](./TEST_REPORT.md) | [License](./LICENSE)
 
-> Research prototype / 研究プロトタイプ — v0.1.0 draft. Cost savings are hypothetical, not experimentally validated.
+> Research prototype / 研究プロトタイプ — v0.1.0 — Research Preview. Cost savings are hypothetical, not experimentally validated.
 
 ## プロジェクト概要
 
@@ -111,7 +111,7 @@ Copyright (c) 2026 金烏堂
 
 [MIT License](./LICENSE) に基づき、研究・個人・商用利用、改変、再配布が可能です。著作権表示と許諾表示を保持してください。第三者の資産にはそれぞれの権利条件が適用されます。
 
-公開後は、再現可能な実験結果、反例、数理モデルへの改善提案、実装へのフィードバックを歓迎します。引用する場合はリポジトリURLと参照したコミットを記録することを推奨します。
+再現可能な実験結果、反例、数理モデルへの改善提案、実装へのフィードバックを歓迎します。引用する場合はリポジトリURLと参照したコミットを記録することを推奨します。
 
 ---
 
@@ -212,4 +212,4 @@ Copyright (c) 2026 金烏堂
 
 The [MIT License](./LICENSE) permits research, personal and commercial use, modification and redistribution, subject to retaining copyright and permission notices. Third-party assets remain subject to their respective rights.
 
-After public release, reproducible experiments, counterexamples, mathematical improvements and implementation feedback are welcome. When citing this work, consider recording the repository URL and referenced commit.
+Reproducible experiments, counterexamples, mathematical improvements and implementation feedback are welcome. When citing this work, consider recording the repository URL and referenced commit.
