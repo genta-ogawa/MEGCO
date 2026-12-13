@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEGCO Cost Simulator</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}body{max-width:1000px;margin:auto;padding:24px;line-height:1.6}h1{margin-bottom:0}small{opacity:.8}fieldset{border:1px solid #8888;border-radius:12px;padding:16px;margin:16px 0}.inputs,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}label{display:flex;flex-direction:column}input,button,select{font:inherit;padding:8px;border:1px solid #888;border-radius:6px;min-width:0}button{cursor:pointer}output{font-size:1.4rem;font-weight:700;display:block}.metric{border:1px solid #8888;border-radius:8px;padding:12px}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:6px;border-bottom:1px solid #8885}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}.error{color:#d44}a{color:inherit}
+</style></head><body>
+<header><h1>MEGCO Cost Simulator</h1><p>Multi-Era Generative Cost Optimization — Generate once. Adapt across eras.</p><label style="max-width:180px">Language / 言語<select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></label></header>
+<p id="intro"></p>
+<fieldset><legend id="parameters"></legend><div class="inputs">
+<label><span id="ln"></span><input id="n" type="number" min="1" max="1000000" step="1" value="10"></label>
+<label><span id="lm"></span><input id="m" type="number" min="1" max="1000000" step="1" value="2"></label>
+<label><span id="lF"></span><input id="F" type="number" min="0" max="1000000000000" step="any" value="1790"></label>
+<label><span id="lA"></span><input id="A" type="number" min="0" max="1000000000000" step="any" value="1000"></label>
+<label><span id="lB"></span><input id="B" type="number" min="0" max="1000000000000" step="any" value="400"></label>
+<label><span id="lD"></span><input id="D" type="number" min="0" max="1000000000000" step="any" value="2275"></label>
+</div><p><button id="preset"></button> <button id="csv"></button></p><small id="assumption"></small></fieldset>
+<p id="error" class="error" role="alert"></p>
+<section id="results"><div class="metrics">
+<div class="metric"><span id="li"></span><output id="ind"></output></div>
+<div class="metric"><span id="ls"></span><output id="shared"></output></div>
+<div class="metric"><span id="lr"></span><output id="ratio"></output></div>
+<div class="metric"><span id="lv"></span><output id="saving"></output></div>
+<div class="metric"><span id="lb"></span><output id="break"></output></div>
+<div class="metric"><span id="ll"></span><output id="limit"></output></div>
+</div><h2 id="chartTitle"></h2><svg id="chart" viewBox="0 0 760 330" role="img"></svg><p id="legend"></p>
+<h2 id="tableTitle"></h2><div class="scroll"><table><thead><tr><th>n</th><th id="ti"></th><th id="ts"></th><th>k (%)</th><th id="tv"></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<h2 id="formulaTitle"></h2><p>C_ind = nmD<br>C_shared = F + n(A + mB)<br>k = F/(nmD) + A/(mD) + B/D<br>S = 1 − k</p><p id="note"></p><p><a href="./THEORY.md">THEORY.md</a> · <a href="./README.md">README.md</a></p>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const words={
+ja:{intro:"複数対象への独立生成と共通基盤方式の累積費用を比較します。金額はUSD。",parameters:"モデル係数",ln:"成果物数 n",lm:"対象数 m",lF:"初期固定費 F",lA:"共通生成費 A",lB:"対象別差分費 B",lD:"独立生成単価 D",preset:"PS1・PS2仮想例に戻す",csv:"CSV出力",assumption:"仮想例では D=2275（2対象の平均）、A=1000、B=400 と仮定。AとBの内訳は未同定であり、対象数を変えた結果も仮説です。",li:"独立生成",ls:"共通基盤",lr:"累積費用比",lv:"削減率",lb:"削減開始タイトル数",ll:"固定mでの漸近費用比",chartTitle:"累積費用比の推移",legend:"実線：共通基盤 / 独立生成　破線：独立生成100%　点線：固定mの収束値",tableTitle:"比較表",ti:"独立生成 USD",ts:"共通基盤 USD",tv:"削減率 (%)",formulaTitle:"基本式",note:"実測値ではありません。係数一定・同等品質を仮定したモデルです。費用範囲は比較方式間で統一してください。負の削減率は費用増加を示します。",invalid:"n,mは正の整数、Dは正、その他の費用は非負の有限値を指定してください。入力上限も確認してください。",never:"成立しない",axis:"成果物数 n"},
+en:{intro:"Compare cumulative independent and shared generation costs across targets. Amounts in USD.",parameters:"Model parameters",ln:"Deliverables n",lm:"Targets m",lF:"Initial fixed cost F",lA:"Shared cost A",lB:"Target-specific cost B",lD:"Independent unit cost D",preset:"Reset PS1/PS2 example",csv:"Export CSV",assumption:"Illustrative split: D=2275 (mean of two targets), A=1000, B=400. A and B are not separately identified; changing target count is hypothetical.",li:"Independent",ls:"Shared",lr:"Cost ratio",lv:"Savings",lb:"First strictly cheaper n",ll:"Fixed-m asymptotic ratio",chartTitle:"Cumulative cost ratio",legend:"Solid: shared / independent; dashed: independent 100%; dotted: fixed-m limit",tableTitle:"Comparison table",ti:"Independent USD",ts:"Shared USD",tv:"Savings (%)",formulaTitle:"Basic equations",note:"Not measured results. Assumes constant coefficients and equivalent quality. Use the same cost scope for both methods. Negative savings indicate higher costs.",invalid:"Use positive integers for n,m, positive D, and finite nonnegative other costs. Check input limits.",never:"Never",axis:"Deliverables n"}};
+const ids=["n","m","F","A","B","D"];let data=[];
+const money=x=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(x);
+const pct=x=>(100*x).toFixed(2)+"%";
+function calc(n,m,F,A,B,D){const i=n*m*D,s=F+n*(A+m*B);return {n,i,s,k:s/i,v:1-s/i}}
+function render(){
+const t=words[$("lang").value];for(const [k,v] of Object.entries(t))if($(k))$(k).textContent=v;
+document.documentElement.lang=$("lang").value;
+const [n,m,F,A,B,D]=ids.map(k=>$(k).valueAsNumber);
+const valid=ids.every(k=>$(k).validity.valid&&Number.isFinite($(k).valueAsNumber))&&n>=1&&m>=1&&Number.isInteger(n)&&Number.isInteger(m)&&D>0;
+$("error").textContent=valid?"":t.invalid;$("results").hidden=!valid;$("csv").disabled=!valid;if(!valid){data=[];return}
+const r=calc(n,m,F,A,B,D),limit=(A+m*B)/(m*D),delta=m*(D-B)-A;
+if(![r.i,r.s,r.k,limit].every(Number.isFinite)){$("error").textContent=t.invalid;$("results").hidden=true;$("csv").disabled=true;data=[];return}
+$("ind").textContent=money(r.i);$("shared").textContent=money(r.s);$("ratio").textContent=pct(r.k);$("saving").textContent=pct(r.v);$("limit").textContent=pct(limit);
+$("break").textContent=delta>0?(Math.floor(F/delta)+1).toLocaleString("en-US"):t.never;
+const end=Math.max(10,n),ns=[...new Set([1,2,5,10,n,end])].sort((a,b)=>a-b);
+data=ns.map(x=>calc(x,m,F,A,B,D));
+$("rows").innerHTML=data.map(x=>"<tr><td>"+x.n+"</td><td>"+money(x.i)+"</td><td>"+money(x.s)+"</td><td>"+pct(x.k)+"</td><td>"+pct(x.v)+"</td></tr>").join("");
+const max=Math.max(1,calc(1,m,F,A,B,D).k,limit)*1.1;
+const X=x=>75+(x-1)/(end-1)*660,Y=y=>280-y/max*250;
+const points=[...new Set([1,...Array.from({length:180},(_,i)=>Math.round(Math.exp(Math.log(end)*i/179))),end])].sort((a,b)=>a-b);
+let svg='<title>'+t.chartTitle+'</title>';
+for(let j=0;j<=5;j++){const v=max*j/5,y=Y(v);svg+='<line x1="75" x2="735" y1="'+y+'" y2="'+y+'" stroke="currentColor" opacity=".15"/><text x="69" y="'+(y+4)+'" text-anchor="end" fill="currentColor" font-size="11">'+(v*100).toPrecision(3)+'%</text>'}
+for(let j=0;j<=4;j++){const x=Math.round(1+(end-1)*j/4);svg+='<text x="'+X(x)+'" y="300" text-anchor="middle" fill="currentColor" font-size="11">'+x+'</text>'}
+svg+='<line x1="75" x2="735" y1="'+Y(1)+'" y2="'+Y(1)+'" stroke="currentColor" stroke-dasharray="8 5"/><line x1="75" x2="735" y1="'+Y(limit)+'" y2="'+Y(limit)+'" stroke="#168c83" stroke-dasharray="2 5"/><polyline fill="none" stroke="#168c83" stroke-width="3" points="'+points.map(x=>X(x)+","+Y(calc(x,m,F,A,B,D).k)).join(" ")+'"/><circle cx="'+X(n)+'" cy="'+Y(r.k)+'" r="5" fill="#168c83"/><text x="405" y="323" text-anchor="middle" fill="currentColor" font-size="12">'+t.axis+'</text>';
+$("chart").innerHTML=svg;
+}
+ids.forEach(k=>$(k).addEventListener("input",render));$("lang").addEventListener("change",render);
+$("preset").addEventListener("click",()=>{[10,2,1790,1000,400,2275].forEach((v,i)=>$(ids[i]).value=v);render()});
+$("csv").addEventListener("click",()=>{const params=ids.map(k=>$(k).value).join(",");const csv="n,m,F,A,B,D,independent_usd,shared_usd,cost_ratio,savings_rate\n"+data.map(r=>[r.n,...params.split(",").slice(1),r.i,r.s,r.k,r.v].join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="megco-costs.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+render();
+</script></body></html>
