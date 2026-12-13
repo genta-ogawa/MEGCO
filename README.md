@@ -1,58 +1,191 @@
 # MEGCO
-Multi-Era Generative Cost Optimization — Generate once. Adapt across eras.
+
+**Multi-Era Generative Cost Optimization — Generate once. Adapt across eras.**
 
 ![MEGCO cover image](./MEGCO-20261213.png)
 
-[日本語](#プロジェクト概要) | [English](#project-overview)
+![Version](https://img.shields.io/badge/version-0.1.0--draft-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/research-pre--validation-orange)
+
+[日本語](#プロジェクト概要) | [English](#project-overview) | [Theory](./THEORY.md) | [Simulator](./SIMULATOR.html) | [License](./LICENSE)
+
+> Research prototype / 研究プロトタイプ — v0.1.0 draft. Cost savings are hypothetical, not experimentally validated.
 
 ## プロジェクト概要
 
-MEGCO（Multi-Era Generative Cost Optimization、通称「めぐ子」）は、生成AIを利用した開発において、異なる技術世代・プラットフォーム・アーキテクチャ向けの成果物を生成する際の推論コストを最適化する研究プロジェクトです。
+MEGCO（Multi-Era Generative Cost Optimization、通称「めぐ子」）は、異なる技術世代・プラットフォーム・アーキテクチャ向けの生成AI開発における累積推論費用の最適化を研究するプロジェクトです。
 
-従来のように対象ごとに独立した生成を繰り返すのではなく、共通仕様・中間表現・ソースコード・アセットなどを再利用し、対象固有の差分のみを生成することで、開発規模の拡大に伴う累積コストの削減を目指します。生成AIによる処理のうち、決定論的な変換や検証で代替可能な部分は、既存のコンパイラやローカルツールに委ねます。
+対象ごとに独立した生成を繰り返す代わりに、共通仕様・中間表現（IR）・コード・アセットを再利用し、対象固有の差分を生成します。決定論的に処理できる変換や検証はコンパイラやローカルツールに委ねます。特定のAIモデルやサービスへの依存を前提としません。
 
 ### 研究方針
 
-- 共通生成と対象固有の生成を分離する。
-- 固定費・変動費・再利用率に基づく数理的なコストモデルを構築する。
-- キャッシュ、差分生成、決定論的変換によって不要なAI推論を削減する。
-- 個別生成と共通基盤を利用した生成を比較し、コスト・品質・再現性を評価する。
-- 特定のAIモデルやサービスに依存しない手法を検討する。
+- 共通生成と対象固有の生成を分離し、固定費・変動費を数理モデル化する。
+- キャッシュ、差分生成、決定論的変換によって不要な推論を削減する。
+- 独立生成、通常の再利用方式、MEGCO方式を同等品質の条件で比較する。
+- 推論費用だけでなく総開発費用、品質、成功率、再現性、生成時間も評価する。
 
 ### 想定する応用領域
 
-- 異なるゲーム機世代のグラフィックス仕様に対応するゲーム開発（PS1・PS2世代相当など）
+- PS1・PS2世代相当など、異なる描画制約に対応するゲーム開発
 - Windows・macOSおよび異なるCPUアーキテクチャ向けのソフトウェア開発
 - 既存C/C++ソフトウェアの移植・近代化
-- GIS、CAD、デジタルツインなどの複数仕様への展開
+- GIS、CAD、デジタルツインの複数仕様への展開
 
-### 研究状況
+ゲーム機世代相当の表現は実機互換性を保証しません。既存資産の移植・再配布には別途権利確認が必要です。
 
-本プロジェクトは構想・数理モデル設計段階です。コスト削減効果は現時点では仮説であり、実測による検証は今後行います。AI推論費用だけでなく、ローカル計算資源、変換・検証費用、品質維持に必要な工数も評価対象とします。
+### 基本費用モデル
+
+成果物数を n、対象数を m、初期固定費を F、成果物ごとの共通生成費を A、対象別差分費を B、独立生成単価を D とします。
+
+$$C_{\mathrm{ind}}=nmD$$
+
+$$C_{\mathrm{shared}}=F+n(A+mB)$$
+
+$$k(n,m)=\frac{C_{\mathrm{shared}}}{C_{\mathrm{ind}}}=\frac{F}{nmD}+\frac{A}{mD}+\frac{B}{D}$$
+
+削減率は 1 − k。一定係数の仮定では、n と m がともに増大すると費用比は B/D に収束します。固定 m での収束値は (A+mB)/(mD) です。詳細は [THEORY.md](./THEORY.md)、保守費等による拡張と成立条件は [LIMITATIONS.md](./LIMITATIONS.md) を参照してください。
+
+### 仮想ケース：PS1・PS2世代相当
+
+| 成果物数 | 独立生成 USD | MEGCO方式 USD | 削減率 |
+|---:|---:|---:|---:|
+| 1 | 4,550 | 3,590 | 21.10% |
+| 2 | 9,100 | 5,390 | 40.77% |
+| 5 | 22,750 | 10,790 | 52.57% |
+| 10 | 45,500 | 19,790 | 56.51% |
+
+仮定：F=1790、A=1000、B=400、D=2275、m=2。AとBの内訳は説明用であり、個別に同定された値ではありません。固定mでの漸近削減率は約60.44%です。これらは実測値、API見積保証、商用品質の保証ではありません。
+
+### ファイル構成
+
+| ファイル | 内容 |
+|---|---|
+| [THEORY.md](./THEORY.md) | 数理モデル、収束、損益分岐、不均一費用 |
+| [COST_MODEL.py](./COST_MODEL.py) | Python実装、JSON/CSV出力、セルフテスト |
+| [SIMULATOR.html](./SIMULATOR.html) | 日英対応のブラウザ用シミュレーター |
+| [METHODOLOGY.md](./METHODOLOGY.md) | 比較実験、品質評価、ログ、統計分析 |
+| [LIMITATIONS.md](./LIMITATIONS.md) | 適用条件、非線形費用、技術的・研究上の限界 |
+| [LICENSE](./LICENSE) | MIT License — 金烏堂 |
+
+### 利用方法
+
+Python 3.10以上（外部依存なし）で、リポジトリのルートから実行します。
+
+~~~bash
+python COST_MODEL.py
+python COST_MODEL.py --n 100 --m 2 --series --format csv > results.csv
+python COST_MODEL.py --self-test
+~~~
+
+HTML版は [SIMULATOR.html](./SIMULATOR.html) をダウンロードしてブラウザで開きます。外部API不要で係数変更、グラフ表示、CSV出力が可能な設計です。GitHubのソース表示ページでは直接実行されません。
+
+### 研究状況とロードマップ
+
+- [x] 基礎理論・仮想費用モデル
+- [x] Python・HTMLの初期実装
+- [x] 実験計画・適用条件・ライセンス
+- [ ] P0: セルフテスト、ブラウザ試験、実装間の整合性確認
+- [ ] P1: 小規模オリジナル3Dシーンの比較実験
+- [ ] P2: 複数ゲームでの再利用・累積費用評価
+- [ ] P3: C/C++クロスプラットフォーム開発の検証
+- [ ] 先行研究調査、実測係数の推定、結果公開
+
+現在は研究プロトタイプ段階です。実行試験と実証実験は未確認・未実施であり、生成AIを実行・制御するエンジンは未実装です。既知の固定費償却や再利用の概念を応用する研究であり、新規性は今後調査します。
+
+### ライセンス・研究への参加
+
+Copyright (c) 2026 金烏堂
+
+[MIT License](./LICENSE) に基づき、研究・個人・商用利用、改変、再配布が可能です。著作権表示と許諾表示を保持してください。第三者の資産にはそれぞれの権利条件が適用されます。
+
+公開後は、再現可能な実験結果、反例、数理モデルへの改善提案、実装へのフィードバックを歓迎します。引用する場合はリポジトリURLと参照したコミットを記録することを推奨します。
 
 ---
 
 ## Project Overview
 
-MEGCO (Multi-Era Generative Cost Optimization, nicknamed “Meguko”) is a research project exploring how to optimize AI inference costs when generating deliverables for multiple technology generations, platforms, and architectures.
+MEGCO (Multi-Era Generative Cost Optimization, nicknamed “Meguko”) is a research project investigating cumulative AI inference cost optimization across technology generations, platforms and architectures.
 
-Rather than independently repeating generation for each target, MEGCO aims to reduce cumulative development costs at scale by reusing shared specifications, intermediate representations, source code, and assets, while generating only target-specific differences. Where deterministic transformations and validation can replace AI inference, existing compilers and local tools are preferred.
+Instead of independently generating each target, MEGCO proposes reusing shared specifications, intermediate representations (IR), code and assets, while generating target-specific differences. Deterministic transformations and validation are delegated to compilers and local tools where possible. The approach is intended to be model- and provider-independent.
 
 ### Research Objectives
 
-- Separate shared generation from target-specific generation.
-- Develop mathematical cost models based on fixed costs, variable costs, and reuse rates.
-- Reduce unnecessary AI inference through caching, incremental generation, and deterministic transformations.
-- Compare independent generation with shared-foundation approaches in terms of cost, quality, and reproducibility.
-- Explore methods independent of any particular AI model or service.
+- Separate shared and target-specific generation and model fixed and variable costs.
+- Reduce unnecessary inference through caching, incremental generation and deterministic transformations.
+- Compare independent generation, conventional reuse and MEGCO under equivalent quality criteria.
+- Evaluate inference and total development costs, quality, success rates, reproducibility and elapsed time.
 
 ### Potential Applications
 
-- Game development targeting graphics constraints of different console generations, such as PS1- and PS2-era specifications.
-- Cross-platform software development for Windows, macOS, and different CPU architectures.
+- Games targeting PS1/PS2-era-inspired or other graphics constraints.
+- Windows/macOS and multi-architecture software development.
 - Porting and modernization of existing C/C++ software.
-- Multi-target deployment in GIS, CAD, and digital twins.
+- Multi-target GIS, CAD and digital twins.
 
-### Research Status
+Era-inspired graphics do not guarantee actual hardware compatibility. Porting or redistribution of existing assets requires appropriate rights.
 
-MEGCO is currently in the conceptual and mathematical modeling phase. Expected cost reductions are hypotheses, not experimentally validated results. Future evaluations will account for AI inference costs, local computing resources, transformation and validation costs, and the effort required to maintain quality.
+### Basic Cost Model
+
+Let n be the deliverable count, m the target count, F the initial fixed cost, A the shared cost per deliverable, B the target-specific cost and D the independent unit cost.
+
+$$C_{\mathrm{ind}}=nmD,\qquad C_{\mathrm{shared}}=F+n(A+mB)$$
+
+$$k(n,m)=\frac{F}{nmD}+\frac{A}{mD}+\frac{B}{D}$$
+
+Savings equal 1 − k. Under constant coefficients, the joint limit as n and m tend to infinity is B/D; the fixed-m limit is (A+mB)/(mD). See [THEORY.md](./THEORY.md) and [LIMITATIONS.md](./LIMITATIONS.md).
+
+### Illustrative PS1/PS2-era Scenario
+
+| Deliverables | Independent USD | MEGCO USD | Savings |
+|---:|---:|---:|---:|
+| 1 | 4,550 | 3,590 | 21.10% |
+| 2 | 9,100 | 5,390 | 40.77% |
+| 5 | 22,750 | 10,790 | 52.57% |
+| 10 | 45,500 | 19,790 | 56.51% |
+
+Assumptions: F=1790, A=1000, B=400, D=2275, m=2. The A/B split is illustrative, not separately identified. Fixed-m asymptotic savings are approximately 60.44%. These are hypothetical values, not measurements, guaranteed API estimates or commercial-quality guarantees.
+
+### Repository Guide
+
+| File | Purpose |
+|---|---|
+| [THEORY.md](./THEORY.md) | Mathematical model, convergence, break-even and heterogeneous costs |
+| [COST_MODEL.py](./COST_MODEL.py) | Python model, JSON/CSV output and self-tests |
+| [SIMULATOR.html](./SIMULATOR.html) | Bilingual standalone browser simulator |
+| [METHODOLOGY.md](./METHODOLOGY.md) | Experimental design, quality gates, logging and analysis |
+| [LIMITATIONS.md](./LIMITATIONS.md) | Assumptions, nonlinear costs and limitations |
+| [LICENSE](./LICENSE) | MIT License — 金烏堂 |
+
+### Quick Start
+
+Run from the repository root with Python 3.10+ (standard library only).
+
+~~~bash
+python COST_MODEL.py
+python COST_MODEL.py --n 100 --m 2 --series --format csv > results.csv
+python COST_MODEL.py --self-test
+~~~
+
+Download [SIMULATOR.html](./SIMULATOR.html) and open it locally in a browser. It is designed for parameter editing, charting and CSV export without external APIs. GitHub's source view does not execute the simulator.
+
+### Research Status and Roadmap
+
+- [x] Basic theory and illustrative cost model
+- [x] Initial Python and HTML implementations
+- [x] Experimental protocol, limitations and license
+- [ ] P0: Self-tests, browser testing and cross-implementation consistency
+- [ ] P1: Small original 3D scene comparison
+- [ ] P2: Multi-game reuse and cumulative cost evaluation
+- [ ] P3: C/C++ cross-platform validation
+- [ ] Prior-art review, empirical coefficient estimation and publication
+
+MEGCO is a research prototype. Execution tests remain unconfirmed and empirical experiments have not been performed. AI generation and orchestration engines are not implemented. Fixed-cost amortization and reuse are established concepts; research novelty remains to be investigated.
+
+### License and Participation
+
+Copyright (c) 2026 金烏堂
+
+The [MIT License](./LICENSE) permits research, personal and commercial use, modification and redistribution, subject to retaining copyright and permission notices. Third-party assets remain subject to their respective rights.
+
+After public release, reproducible experiments, counterexamples, mathematical improvements and implementation feedback are welcome. When citing this work, consider recording the repository URL and referenced commit.
