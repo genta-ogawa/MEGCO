@@ -1,6 +1,6 @@
 # MEGCO — Applicability and Limitations / 適用条件・理論的限界
 
-Version: 0.1.0 | 2026-12-13
+Version: v0.1.0 — Research Preview | 2026-12-13
 
 [日本語](#日本語) | [English](#english)
 
@@ -72,7 +72,7 @@ AI推論費用と総開発費用は異なる。トークン単価、キャッシ
 - COST_MODEL.py と SIMULATOR.html は基本モデルを中心とした初期実装であり、生成AIの実行・制御や実際の課金計測を行わない。
 - Python版は不均一費用モデルも扱うが、HTML版は一定係数モデルのみを扱う。
 - 極端な入力、数値精度、ブラウザ互換性、両実装の一致について追加検証が必要である。
-- PythonのセルフテストおよびHTMLの実ブラウザ試験は、現時点では実行確認されていない。
+- P0のPythonセルフテストとHTML実ブラウザ試験の報告結果、および模擬DOMでのJavaScript回帰試験結果は [TEST_REPORT.md](./TEST_REPORT.md) を参照する。生ログ・試験コードの保存と独立再現、Firefox/Safari、Python 3.10互換性、file://直接起動、極端な数値範囲の検証は今後の課題である。
 
 ### 9. 権利・研究上の制約
 
@@ -152,7 +152,7 @@ Compare against both independent generation and conventional reuse-enabled workf
 - COST_MODEL.py and SIMULATOR.html are initial cost-model implementations, not AI execution, orchestration or billing measurement systems.
 - Python also supports heterogeneous costs; HTML supports only the constant-coefficient model.
 - Extreme inputs, numerical precision, browser compatibility and cross-implementation consistency require further validation.
-- Python self-tests and real-browser tests of the HTML implementation have not yet been confirmed by execution.
+- See [TEST_REPORT.md](./TEST_REPORT.md) for reported P0 Python self-tests and real-browser tests, and JavaScript regression results using a simulated DOM. Archiving raw logs and test scripts, independent reproduction, Firefox/Safari, Python 3.10 compatibility, direct file:// startup and extreme numerical ranges remain future work.
 
 ### 9. Rights and research limitations
 
