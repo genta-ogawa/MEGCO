@@ -1,6 +1,6 @@
 # MEGCO — Experimental Methodology / 実証実験方法
 
-Version: 0.1.0 | 2026-12-13
+Version: v0.1.0 — Research Preview | 2026-12-13
 
 [日本語](#日本語) | [English](#english)
 
@@ -88,7 +88,7 @@ experiments/
 
 ### 9. 実施状況
 
-本書は実験計画案であり、実験結果ではない。反復数・対象仕様・予算は予備実験後に確定する。まずP0を実行し、P1の仕様と評価基準を確定する。
+本書は実験計画案であり、実験結果ではない。反復数・対象仕様・予算は予備実験後に確定する。P0の報告結果は [TEST_REPORT.md](./TEST_REPORT.md) を参照する。独立再現と試験証跡の保存は今後の課題とし、次にP1の仕様と評価基準を確定する。
 
 ---
 
@@ -153,7 +153,7 @@ The proposed experiments directory structure is listed above and has not yet bee
 
 ### 9. Status
 
-This is a proposed experimental protocol, not a report of completed experiments. Replication counts, target specifications and budgets will be finalized after pilot work. Start with P0, then finalize P1 specifications and acceptance criteria.
+This is a proposed experimental protocol, not a report of completed experiments. Replication counts, target specifications and budgets will be finalized after pilot work. See [TEST_REPORT.md](./TEST_REPORT.md) for reported P0 results. Independent reproduction and archiving test evidence remain future work; next, finalize P1 specifications and acceptance criteria.
 
 ---
 
