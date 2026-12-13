@@ -1,7 +1,7 @@
 # MEGCO Phase 0 Test Report / 検証報告書
 
 Date / 日付: 2026-12-13  
-Version / 版: v0.1.0 research preview
+Version / 版: v0.1.0 — Research Preview
 
 ## 日本語
 
