@@ -1,6 +1,6 @@
 # MEGCO — Theory / 基礎理論
 
-**Version:** 0.1.0 (conceptual draft)  
+**Version:** v0.1.0 — Research Preview  
 **Date:** 2026-12-13
 
 [日本語](#日本語) | [English](#english)
