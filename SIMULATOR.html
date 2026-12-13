@@ -31,12 +31,19 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const words={
-ja:{intro:"複数対象への独立生成と共通基盤方式の累積費用を比較します。金額はUSD。",parameters:"モデル係数",ln:"成果物数 n",lm:"対象数 m",lF:"初期固定費 F",lA:"共通生成費 A",lB:"対象別差分費 B",lD:"独立生成単価 D",preset:"PS1・PS2仮想例に戻す",csv:"CSV出力",assumption:"仮想例では D=2275（2対象の平均）、A=1000、B=400 と仮定。AとBの内訳は未同定であり、対象数を変えた結果も仮説です。",li:"独立生成",ls:"共通基盤",lr:"累積費用比",lv:"削減率",lb:"削減開始タイトル数",ll:"固定mでの漸近費用比",chartTitle:"累積費用比の推移",legend:"実線：共通基盤 / 独立生成　破線：独立生成100%　点線：固定mの収束値",tableTitle:"比較表",ti:"独立生成 USD",ts:"共通基盤 USD",tv:"削減率 (%)",formulaTitle:"基本式",note:"実測値ではありません。係数一定・同等品質を仮定したモデルです。費用範囲は比較方式間で統一してください。負の削減率は費用増加を示します。",invalid:"n,mは正の整数、Dは正、その他の費用は非負の有限値を指定してください。入力上限も確認してください。",never:"成立しない",axis:"成果物数 n"},
+ja:{intro:"複数対象への独立生成と共通基盤方式の累積費用を比較します。金額はUSD。",parameters:"モデル係数",ln:"成果物数 n",lm:"対象数 m",lF:"初期固定費 F",lA:"共通生成費 A",lB:"対象別差分費 B",lD:"独立生成単価 D",preset:"PS1・PS2仮想例に戻す",csv:"CSV出力",assumption:"仮想例では D=2275（2対象の平均）、A=1000、B=400 と仮定。AとBの内訳は未同定であり、対象数を変えた結果も仮説です。",li:"独立生成",ls:"共通基盤",lr:"累積費用比",lv:"削減率",lb:"削減開始成果物数",ll:"固定mでの漸近費用比",chartTitle:"累積費用比の推移",legend:"実線：共通基盤 / 独立生成　破線：独立生成100%　点線：固定mの収束値",tableTitle:"比較表",ti:"独立生成 USD",ts:"共通基盤 USD",tv:"削減率 (%)",formulaTitle:"基本式",note:"実測値ではありません。係数一定・同等品質を仮定したモデルです。費用範囲は比較方式間で統一してください。負の削減率は費用増加を示します。",invalid:"n,mは正の整数、Dは正、その他の費用は非負の有限値を指定してください。入力上限も確認してください。",never:"成立しない",axis:"成果物数 n"},
 en:{intro:"Compare cumulative independent and shared generation costs across targets. Amounts in USD.",parameters:"Model parameters",ln:"Deliverables n",lm:"Targets m",lF:"Initial fixed cost F",lA:"Shared cost A",lB:"Target-specific cost B",lD:"Independent unit cost D",preset:"Reset PS1/PS2 example",csv:"Export CSV",assumption:"Illustrative split: D=2275 (mean of two targets), A=1000, B=400. A and B are not separately identified; changing target count is hypothetical.",li:"Independent",ls:"Shared",lr:"Cost ratio",lv:"Savings",lb:"First strictly cheaper n",ll:"Fixed-m asymptotic ratio",chartTitle:"Cumulative cost ratio",legend:"Solid: shared / independent; dashed: independent 100%; dotted: fixed-m limit",tableTitle:"Comparison table",ti:"Independent USD",ts:"Shared USD",tv:"Savings (%)",formulaTitle:"Basic equations",note:"Not measured results. Assumes constant coefficients and equivalent quality. Use the same cost scope for both methods. Negative savings indicate higher costs.",invalid:"Use positive integers for n,m, positive D, and finite nonnegative other costs. Check input limits.",never:"Never",axis:"Deliverables n"}};
 const ids=["n","m","F","A","B","D"];let data=[];
 const money=x=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(x);
 const pct=x=>(100*x).toFixed(2)+"%";
 function calc(n,m,F,A,B,D){const i=n*m*D,s=F+n*(A+m*B);return {n,i,s,k:s/i,v:1-s/i}}
+function exactBreak(m,values){
+ const parts=values.map(v=>{const [a,e="0"]=v.toLowerCase().split("e");const [w,f=""]=a.split(".");return [BigInt((w+f)||"0"),Number(e)-f.length]});
+ const scale=Math.min(...parts.map(p=>p[1]));
+ const [F,A,B,D]=parts.map(([v,e])=>v*10n**BigInt(e-scale));
+ const delta=BigInt(m)*(D-B)-A;
+ return delta>0n?F/delta+1n:null;
+}
 function render(){
 const t=words[$("lang").value];for(const [k,v] of Object.entries(t))if($(k))$(k).textContent=v;
 document.documentElement.lang=$("lang").value;
@@ -46,7 +53,8 @@ $("error").textContent=valid?"":t.invalid;$("results").hidden=!valid;$("csv").di
 const r=calc(n,m,F,A,B,D),limit=(A+m*B)/(m*D),delta=m*(D-B)-A;
 if(![r.i,r.s,r.k,limit].every(Number.isFinite)){$("error").textContent=t.invalid;$("results").hidden=true;$("csv").disabled=true;data=[];return}
 $("ind").textContent=money(r.i);$("shared").textContent=money(r.s);$("ratio").textContent=pct(r.k);$("saving").textContent=pct(r.v);$("limit").textContent=pct(limit);
-$("break").textContent=delta>0?(Math.floor(F/delta)+1).toLocaleString("en-US"):t.never;
+const threshold=exactBreak(m,ids.slice(2).map(k=>$(k).value));
+$("break").textContent=threshold===null?t.never:threshold.toLocaleString("en-US");
 const end=Math.max(10,n),ns=[...new Set([1,2,5,10,n,end])].sort((a,b)=>a-b);
 data=ns.map(x=>calc(x,m,F,A,B,D));
 $("rows").innerHTML=data.map(x=>"<tr><td>"+x.n+"</td><td>"+money(x.i)+"</td><td>"+money(x.s)+"</td><td>"+pct(x.k)+"</td><td>"+pct(x.v)+"</td></tr>").join("");
