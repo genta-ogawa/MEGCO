@@ -6,9 +6,9 @@
 
 ![Version](https://img.shields.io/badge/version-0.1.0--draft-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Status](https://img.shields.io/badge/research-pre--validation-orange)
+![Status](https://img.shields.io/badge/research-P0--reported--pass-blue)
 
-[日本語](#プロジェクト概要) | [English](#project-overview) | [Theory](./THEORY.md) | [Simulator](./SIMULATOR.html) | [License](./LICENSE)
+[日本語](#プロジェクト概要) | [English](#project-overview) | [Theory](./THEORY.md) | [Simulator](./SIMULATOR.html) | [Test Report](./TEST_REPORT.md) | [License](./LICENSE)
 
 > Research prototype / 研究プロトタイプ — v0.1.0 draft. Cost savings are hypothetical, not experimentally validated.
 
@@ -66,6 +66,7 @@ $$k(n,m)=\frac{C_{\mathrm{shared}}}{C_{\mathrm{ind}}}=\frac{F}{nmD}+\frac{A}{mD}
 | [SIMULATOR.html](./SIMULATOR.html) | 日英対応のブラウザ用シミュレーター |
 | [METHODOLOGY.md](./METHODOLOGY.md) | 比較実験、品質評価、ログ、統計分析 |
 | [LIMITATIONS.md](./LIMITATIONS.md) | 適用条件、非線形費用、技術的・研究上の限界 |
+| [TEST_REPORT.md](./TEST_REPORT.md) | Phase 0 verification / 検証報告書 |
 | [LICENSE](./LICENSE) | MIT License — 金烏堂 |
 
 ### 利用方法
@@ -85,13 +86,24 @@ HTML版は [SIMULATOR.html](./SIMULATOR.html) をダウンロードしてブラ�
 - [x] 基礎理論・仮想費用モデル
 - [x] Python・HTMLの初期実装
 - [x] 実験計画・適用条件・ライセンス
-- [ ] P0: セルフテスト、ブラウザ試験、実装間の整合性確認
+- [x] P0: 実装検証（報告範囲で合格、独立再現は今後の課題）
 - [ ] P1: 小規模オリジナル3Dシーンの比較実験
 - [ ] P2: 複数ゲームでの再利用・累積費用評価
 - [ ] P3: C/C++クロスプラットフォーム開発の検証
 - [ ] 先行研究調査、実測係数の推定、結果公開
 
-現在は研究プロトタイプ段階です。実行試験と実証実験は未確認・未実施であり、生成AIを実行・制御するエンジンは未実装です。既知の固定費償却や再利用の概念を応用する研究であり、新規性は今後調査します。
+### Phase 0 検証結果（2026-12-13）
+
+| 試験 | 結果 | 証跡 |
+|---|---|---|
+| Pythonユニットテスト | 4/4 合格 | 過去の実行報告 |
+| 修正関数の回帰試験 | 7/7 合格 | 実行ツール結果 |
+| JavaScript回帰試験 | 126/126 合格 | 実行ツール結果（模擬DOM） |
+| 修正後Python/Chromium照合 | 119/119 一致、範囲超過1件 | 過去の実行報告 |
+
+小数演算と巨大整数の損益分岐点の不具合をBigIntによる厳密演算で修正しました（コミット `4b3bc9e`）。詳細・再現方法・未検証事項は [TEST_REPORT.md](./TEST_REPORT.md) を参照してください。生ログと試験コードの保存、独立再現は今後の課題です。
+
+現在は研究プロトタイプ段階です。P0は数理モデルの実装検証であり、実際のAI推論費用削減の実証実験は未実施です。生成AIを実行・制御するエンジンは未実装です。既知の固定費償却や再利用の概念を応用する研究であり、新規性は今後調査します。
 
 ### ライセンス・研究への参加
 
@@ -155,6 +167,7 @@ Assumptions: F=1790, A=1000, B=400, D=2275, m=2. The A/B split is illustrative, 
 | [SIMULATOR.html](./SIMULATOR.html) | Bilingual standalone browser simulator |
 | [METHODOLOGY.md](./METHODOLOGY.md) | Experimental design, quality gates, logging and analysis |
 | [LIMITATIONS.md](./LIMITATIONS.md) | Assumptions, nonlinear costs and limitations |
+| [TEST_REPORT.md](./TEST_REPORT.md) | Phase 0 verification / 検証報告書 |
 | [LICENSE](./LICENSE) | MIT License — 金烏堂 |
 
 ### Quick Start
@@ -174,13 +187,24 @@ Download [SIMULATOR.html](./SIMULATOR.html) and open it locally in a browser. It
 - [x] Basic theory and illustrative cost model
 - [x] Initial Python and HTML implementations
 - [x] Experimental protocol, limitations and license
-- [ ] P0: Self-tests, browser testing and cross-implementation consistency
+- [x] P0: Implementation verification (reported scope passed; independent reproduction pending)
 - [ ] P1: Small original 3D scene comparison
 - [ ] P2: Multi-game reuse and cumulative cost evaluation
 - [ ] P3: C/C++ cross-platform validation
 - [ ] Prior-art review, empirical coefficient estimation and publication
 
-MEGCO is a research prototype. Execution tests remain unconfirmed and empirical experiments have not been performed. AI generation and orchestration engines are not implemented. Fixed-cost amortization and reuse are established concepts; research novelty remains to be investigated.
+### Phase 0 Verification Results (2026-12-13)
+
+| Test | Result | Evidence |
+|---|---|---|
+| Python unit tests | 4/4 pass | Historical execution report |
+| Fixed-function regression | 7/7 pass | Execution tool result |
+| JavaScript regression | 126/126 pass | Execution tool result (simulated DOM) |
+| Post-fix Python/Chromium comparison | 119/119 match; one range rejection | Historical execution report |
+
+Two break-even precision defects were fixed using exact BigInt arithmetic (commit `4b3bc9e`). See [TEST_REPORT.md](./TEST_REPORT.md) for details, reproduction instructions and outstanding limitations. Archiving raw logs and executable test scripts and independent reproduction remain future work.
+
+MEGCO is a research prototype. P0 verifies the mathematical implementation, not empirical AI inference savings. Empirical experiments have not been performed. AI generation and orchestration engines are not implemented. Fixed-cost amortization and reuse are established concepts; research novelty remains to be investigated.
 
 ### License and Participation
 
